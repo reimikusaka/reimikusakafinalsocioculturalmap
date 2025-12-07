@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Sociocultural Map: Mrs. Torticill's 4th Grade Classroom</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Nunito:wght@400;600;700;800&family=Fredoka:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 40px 20px 80px 20px;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .mind-map-container {
+            max-width: 1800px;
+            margin: 0 auto;
+            position: relative;
+            min-height: 1600px;
+            padding: 20px;
+        }
+        
+        /* Title */
+        .map-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 4em;
+            color: #2d3436;
+            font-weight: 700;
+            text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.3em;
+            color: #636e72;
+            font-weight: 500;
+        }
+        
+        /* Central node - The Classroom */
+        .central-node {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px;
+            height: 280px;
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            box-shadow: 
+                0 0 0 8px white,
+                0 0 0 12px #6c5ce7,
+                0 20px 50px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+        
+        .central-node h2 {
+            font-family: 'Caveat', cursive;
+            font-size: 2.5em;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+        
+        .central-node .teacher {
+            font-family: 'Fredoka', sans-serif;
+            color: #ffeaa7;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .central-node .demographics {
+            font-size: 0.9em;
+            color: rgba(255, 255, 255, 0.95);
+            line-height: 1.6;
+        }
+        
+        /* Branch connections */
+        .branch {
+            position: absolute;
+            transform-origin: center;
+            pointer-events: none;
+        }
+        
+        .branch svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+        
+        .branch-line {
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+            opacity: 0.6;
+            animation: drawBranch 2s ease-out forwards;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+        }
+        
+        @keyframes drawBranch {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+        
+        /* Branch nodes */
+        .branch-node {
+            position: absolute;
+            width: 340px;
+            padding: 25px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            transform: rotate(-2deg);
+            transition: all 0.4s ease;
+            animation: fadeInScale 0.8s ease-out forwards;
+            opacity: 0;
+            border: 4px solid;
+        }
+        
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8) rotate(-2deg);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) rotate(-2deg);
+            }
+        }
+        
+        .branch-node:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+            z-index: 20;
+        }
+        
+        .branch-node:nth-child(even) {
+            transform: rotate(2deg);
+        }
+        
+        .node-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 3px dashed;
+        }
+        
+        .node-icon {
+            font-size: 2.5em;
+            line-height: 1;
+        }
+        
+        .node-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.6em;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .node-content p {
+            font-size: 0.95em;
+            line-height: 1.7;
+            color: #2d3436;
+            margin: 10px 0;
+        }
+        
+        .node-content strong {
+            color: inherit;
+            font-weight: 700;
+        }
+        
+        /* Collapsible content */
+        .node-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        
+        .branch-node.expanded .node-details {
+            max-height: 1000px;
+            transition: max-height 0.6s ease-in;
+        }
+        
+        .click-indicator {
+            text-align: center;
+            font-size: 0.85em;
+            color: #636e72;
+            margin-top: 8px;
+            font-style: italic;
+            opacity: 0.7;
+        }
+        
+        .branch-node {
+            cursor: pointer;
+        }
+        
+        .branch-node.expanded {
+            cursor: default;
+        }
+        
+        .expand-icon {
+            display: inline-block;
+            margin-left: 8px;
+            transition: transform 0.3s ease;
+            font-size: 0.8em;
+        }
+        
+        .branch-node.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+        
+        .node-quote {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-top: 12px;
+            font-style: italic;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95em;
+            font-weight: 500;
+            border-left: 4px solid;
+            position: relative;
+        }
+        
+        .node-quote::before {
+            content: '"';
+            font-size: 3em;
+            position: absolute;
+            top: -10px;
+            left: 5px;
+            opacity: 0.2;
+            font-family: Georgia, serif;
+        }
+        
+        /* Color themes for each node */
+        .node-1 {
+            border-color: #ff6b9d;
+            animation-delay: 0s;
+            top: 8%;
+            left: 5%;
+        }
+        .node-1 .node-header { border-color: #ff6b9d; color: #ff6b9d; }
+        .node-1 .node-quote { border-color: #ff6b9d; }
+        .branch-1 .branch-line { stroke: #ff6b9d; animation-delay: 0s; }
+        
+        .node-2 {
+            border-color: #667eea;
+            animation-delay: 0.2s;
+            top: 8%;
+            right: 5%;
+        }
+        .node-2 .node-header { border-color: #667eea; color: #667eea; }
+        .node-2 .node-quote { border-color: #667eea; }
+        .branch-2 .branch-line { stroke: #667eea; animation-delay: 0.2s; }
+        
+        .node-3 {
+            border-color: #00b894;
+            animation-delay: 0.4s;
+            top: 42%;
+            left: 5%;
+        }
+        .node-3 .node-header { border-color: #00b894; color: #00b894; }
+        .node-3 .node-quote { border-color: #00b894; }
+        .branch-3 .branch-line { stroke: #00b894; animation-delay: 0.4s; }
+        
+        .node-4 {
+            border-color: #4facfe;
+            animation-delay: 0.6s;
+            top: 42%;
+            right: 5%;
+        }
+        .node-4 .node-header { border-color: #4facfe; color: #4facfe; }
+        .node-4 .node-quote { border-color: #4facfe; }
+        .branch-4 .branch-line { stroke: #4facfe; animation-delay: 0.6s; }
+        
+        .node-5 {
+            border-color: #fdcb6e;
+            animation-delay: 0.8s;
+            bottom: 8%;
+            left: 5%;
+        }
+        .node-5 .node-header { border-color: #fdcb6e; color: #fdcb6e; }
+        .node-5 .node-quote { border-color: #fdcb6e; }
+        .branch-5 .branch-line { stroke: #fdcb6e; animation-delay: 0.8s; }
+        
+        .node-6 {
+            border-color: #fd79a8;
+            animation-delay: 1s;
+            bottom: 8%;
+            right: 5%;
+        }
+        .node-6 .node-header { border-color: #fd79a8; color: #fd79a8; }
+        .node-6 .node-quote { border-color: #fd79a8; }
+        .branch-6 .branch-line { stroke: #fd79a8; animation-delay: 1s; }
+        
+        /* Hand-drawn connectors */
+        .connector {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        /* Decorative doodles */
+        .doodle {
+            position: absolute;
+            font-size: 2em;
+            opacity: 0.3;
+            animation: floatDoodle 8s ease-in-out infinite;
+        }
+        
+        @keyframes floatDoodle {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        
+        .doodle-1 { top: 15%; left: 5%; animation-delay: 0s; }
+        .doodle-2 { top: 20%; right: 5%; animation-delay: 1s; }
+        .doodle-3 { bottom: 15%; left: 8%; animation-delay: 2s; }
+        .doodle-4 { bottom: 20%; right: 8%; animation-delay: 3s; }
+        
+        /* Theme badge */
+        .theme-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #6c5ce7;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            border: 3px solid #6c5ce7;
+            transform: rotate(5deg);
+        }
+        
+        /* Reference footer */
+        .reference-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 30px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #2d3436;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-top: 3px solid #6c5ce7;
+            z-index: 100;
+        }
+        
+        .reference-footer strong {
+            font-weight: 700;
+            color: #6c5ce7;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1400px) {
+            .branch-node {
+                position: relative !important;
+                top: auto !important;
+                left: auto !important;
+                right: auto !important;
+                bottom: auto !important;
+                margin: 30px auto;
+                max-width: 450px;
+            }
+            
+            .central-node {
+                position: relative !important;
+                transform: none !important;
+                margin: 40px auto;
+            }
+            
+            .mind-map-container {
+                min-height: auto;
+            }
+            
+            .connector {
+                display: none;
+            }
+            
+            .doodle {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            .branch-node {
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .central-node {
+                width: 240px;
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="mind-map-container">
+        <!-- Title -->
+        <div class="map-title">
+            <h1>Sociocultural Map</h1>
+            <div class="subtitle">Mrs. Torticill's 4th Grade Classroom</div>
+        </div>
+        
+        <!-- Theme Badge -->
+        <div class="theme-badge">
+            Theme 5: Sociocultural Context ✨
+        </div>
+        
+        <!-- Central Node -->
+        <div class="central-node">
+            <h2>The Classroom</h2>
+            <div class="teacher">Mrs. Torticill</div>
+            <div class="demographics">
+                15 Students<br>
+                8 Boys • 7 Girls<br>
+                11 Asian • 4 White
+            </div>
+        </div>
+        
+        <!-- Hand-drawn connectors -->
+        <svg class="connector" viewBox="0 0 1800 1600" preserveAspectRatio="none">
+            <path d="M 180 180 Q 500 450, 900 800" class="branch-line" style="stroke: #ff6b9d; stroke-width: 3; fill: none; opacity: 0.4; stroke-dasharray: 8,8;"/>
+            <path d="M 1620 180 Q 1300 450, 900 800" class="branch-line" style="stroke: #667eea; stroke-width: 3; fill: none; opacity: 0.4; stroke-dasharray: 8,8;"/>
+            <path d="M 180 720 Q 500 760, 900 800" class="branch-line" style="stroke: #00b894; stroke-width: 3; fill: none; opacity: 0.4; stroke-dasharray: 8,8;"/>
+            <path d="M 1620 720 Q 1300 760, 900 800" class="branch-line" style="stroke: #4facfe; stroke-width: 3; fill: none; opacity: 0.4; stroke-dasharray: 8,8;"/>
+            <path d="M 180 1420 Q 500 1100, 900 800" class="branch-line" style="stroke: #fdcb6e; stroke-width: 3; fill: none; opacity: 0.4; stroke-dasharray: 8,8;"/>
+            <path d="M 1620 1420 Q 1300 1100, 900 800" class="branch-line" style="stroke: #fd79a8; stroke-width: 3; fill: none; opacity: 0.4; stroke-dasharray: 8,8;"/>
+        </svg>
+        
+        <!-- Branch 1: Socioeconomic Context -->
+        <div class="branch-node node-1" onclick="this.classList.toggle('expanded')">
+            <div class="node-header">
+                <div class="node-icon">🏛️</div>
+                <div class="node-title">Socioeconomic Context<span class="expand-icon">▼</span></div>
+            </div>
+            <div class="click-indicator">Click to expand</div>
+            <div class="node-content node-details">
+                <div class="node-quote">"If you live in this area, it's possible that your parents went to a school like NYU or Columbia."</div>
+                <p>Mrs. Torticill's comment revealed the neighborhood's affluent demographics. This reflects how economic circumstances shape access to resources, educational opportunities, and developmental trajectories.</p>
+                <p>Students in this area have regular access to tutors, extracurricular programs, field trips, and technology. These are all examples of resources that support advanced academic performance and confidence.</p>
+            </div>
+        </div>
+        
+        <!-- Branch 2: Cultural Values -->
+        <div class="branch-node node-2" onclick="this.classList.toggle('expanded')">
+            <div class="node-header">
+                <div class="node-icon">🌏</div>
+                <div class="node-title">Cultural Values<span class="expand-icon">▼</span></div>
+            </div>
+            <div class="click-indicator">Click to expand</div>
+            <div class="node-content node-details">
+                <p><strong>Class composition:</strong> 15 students total (8 boys, 7 girls) with 11 Asian students and 4 White students.</p>
+                <p>Different cultures prioritize different values, which shape not only what children learn but how they approach learning itself. The high representation of Asian students may reflect cultural values emphasizing academic achievement and educational investment.</p>
+                <p>Many Asian cultures strongly emphasize perseverance, effort, and respect for teachers. Growing up in a community where higher education is the norm creates implicit expectations about achievement and behavior.</p>
+            </div>
+        </div>
+        
+        <!-- Branch 3: Teacher Expectations -->
+        <div class="branch-node node-3" onclick="this.classList.toggle('expanded')">
+            <div class="node-header">
+                <div class="node-icon">👩‍🏫</div>
+                <div class="node-title">Teacher Expectations<span class="expand-icon">▼</span></div>
+            </div>
+            <div class="click-indicator">Click to expand</div>
+            <div class="node-content node-details">
+                <div class="node-quote">"Don't be a boss, be a leader."</div>
+                <p>Mrs. Torticill's teaching approach touches on cultural norms on appropriate leadership and social behavior. This type of guidance teaches children not just academic content, but also the cultural values of their community.</p>
+                <p>Her language communicates cultural ideas about collaboration, emotional control, and acceptable leadership behaviors. Nurturing a safe emotional environment is important for engagement and risk-taking in learning.</p>
+            </div>
+        </div>
+        
+        <!-- Branch 4: Scaffolding Practices -->
+        <div class="branch-node node-4" onclick="this.classList.toggle('expanded')">
+            <div class="node-header">
+                <div class="node-icon">🎯</div>
+                <div class="node-title">Scaffolding Practices<span class="expand-icon">▼</span></div>
+            </div>
+            <div class="click-indicator">Click to expand</div>
+            <div class="node-content node-details">
+                <div class="node-quote">"I love that you used [part of student's wrong answer], but [reframing into correct answer]."</div>
+                <p>Even when the student's answer was incorrect, Mrs. Torticill uses positive reinforcement to value effort and process over purely correct outcomes.</p>
+                <p>This approach creates an environment where students can ask for help without fear of judgment, which can also influence future relationship-building skills. Students who internalize positive help-seeking behaviors tend to build healthier relationships and stronger academic resilience later in life.</p>
+            </div>
+        </div>
+        
+        <!-- Branch 5: Gender Patterns -->
+        <div class="branch-node node-5" onclick="this.classList.toggle('expanded')">
+            <div class="node-header">
+                <div class="node-icon">👫</div>
+                <div class="node-title">Gender Patterns<span class="expand-icon">▼</span></div>
+            </div>
+            <div class="click-indicator">Click to expand</div>
+            <div class="node-content node-details">
+                <p><strong>Observation:</strong> During the 40 minutes of class, girls seemed to be more attentive than boys in general.</p>
+                <p>Gender differences are not only different by biology, but also shaped by cultural expectations. Girls could be more socialized to be more compliant, while boys may be encouraged to be more energetic or assertive.</p>
+                <p>This observation was later confirmed by Mrs. Torticill. She explained that boys in her class require more active engagement and require individual targeting. Students can internalize "what boys do" and "what girls do," which influence how they participate, interact, and behave academically.</p>
+            </div>
+        </div>
+        
+        <!-- Branch 6: Engagement Strategies -->
+        <div class="branch-node node-6" onclick="this.classList.toggle('expanded')">
+            <div class="node-header">
+                <div class="node-icon">💬</div>
+                <div class="node-title">Engagement Strategies<span class="expand-icon">▼</span></div>
+            </div>
+            <div class="click-indicator">Click to expand</div>
+            <div class="node-content node-details">
+                <p>Mrs. Torticill uses multiple strategies to keep her students engaged, such as making class more conversational, having students repeat phrases, and incorporating physical activities.</p>
+                <p>She described herself as "a big fan" of hands-on learning, and recognizes that changing lessons into conversations allow students to be active participants in their own learning.</p>
+                <p>As noted by Siegler et al. (2024), classrooms can function as communities where students learn from each other, and not just the teacher.</p>
+            </div>
+        </div>
+        
+        <!-- Reference Footer -->
+        <div class="reference-footer">
+            <strong>Reference:</strong> Siegler, R. S., Saffran, J., Gershoff, E. T., & Leaper, C. (2024). <em>How Children Develop</em>. Worth Publishers, Macmillan Learning.
+        </div>
+    </div>
+</body>
+</html>
